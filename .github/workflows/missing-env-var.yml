@@ -1,0 +1,52 @@
+# Expected PipelineMedic category: MISSING_ENV_VAR
+#
+# The classic "works on my machine" failure: the code reads DATABASE_URL and
+# API_TOKEN, and the workflow never provides them.
+#
+# The second job shows the variant where the variable IS referenced in the
+# workflow but resolves to an empty string because the secret was never created
+# in repository settings. GitHub does not fail the run for a missing secret, so
+# the error only appears at runtime — which is exactly why it is worth triaging.
+
+name: missing-env-var
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  unset-variable:
+    name: env var never declared
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run tests that need configuration
+        run: pytest tests/test_settings.py -v
+
+  empty-secret:
+    name: secret referenced but never created
+    runs-on: ubuntu-latest
+    env:
+      # `secrets.NONEXISTENT_SECRET` expands to an empty string, not an error.
+      API_TOKEN: ${{ secrets.NONEXISTENT_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Verify the token is present
+        run: python -c "from app.settings import get_api_token; print(get_api_token())"

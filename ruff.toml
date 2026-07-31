@@ -1,0 +1,15 @@
+# Lint configuration for the lint-failure workflow.
+#
+# `lint_me.py` is written to violate several of these on purpose. Everything
+# else in the repository is expected to stay clean, so the lint job fails for
+# exactly one reason.
+
+line-length = 100
+target-version = "py312"
+
+[lint]
+select = ["E", "F", "W", "N", "I"]
+
+[lint.per-file-ignores]
+# The failing tests are deliberately shaped; do not lint them into passing.
+"tests/*" = ["N"]

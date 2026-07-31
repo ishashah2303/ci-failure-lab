@@ -1,0 +1,28 @@
+# Expected PipelineMedic category: LINT_ERROR
+#
+# Ruff reports several distinct rule violations. Multi-error output is the point:
+# the parser must group them rather than reporting only the first line.
+
+name: lint-failure
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  ruff:
+    name: ruff check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ruff
+        run: pip install ruff==0.8.4
+
+      - name: Run ruff
+        run: ruff check app/ --output-format=full

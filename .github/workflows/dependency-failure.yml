@@ -1,0 +1,47 @@
+# Expected PipelineMedic category: DEPENDENCY_ERROR
+#
+# Two distinct dependency failure shapes, in separate jobs:
+#   * resolution failure  - the version does not exist on PyPI
+#   * import failure      - the package was never installed
+#
+# Both are common in real CI and produce very different log output, which makes
+# this a useful test of whether classification generalises within a category.
+
+name: dependency-failure
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  unresolvable-version:
+    name: pip install (nonexistent version)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install broken requirements
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-broken.txt
+
+  missing-import:
+    name: import a package that was never installed
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Import a missing package
+        run: python -c "import yaml; print(yaml.__version__)"

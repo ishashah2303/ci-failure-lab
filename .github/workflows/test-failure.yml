@@ -1,0 +1,32 @@
+# Expected PipelineMedic category: TEST_FAILURE
+#
+# One failing assertion among three passing tests. Produces pytest's assertion
+# diff output plus a "short test summary info" section.
+
+name: test-failure
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  pytest:
+    name: pytest (assertion failure)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      # Only the cart tests: keeping each workflow to a single failure category
+      # means every run is cleanly labelled training/evaluation data.
+      - name: Run pytest
+        run: pytest tests/test_cart.py -v

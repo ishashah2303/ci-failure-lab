@@ -1,0 +1,4 @@
+# Intentionally unsatisfiable. `requests` has no 99.99.99 release, so pip fails
+# with "Could not find a version that satisfies the requirement".
+pytest==8.3.4
+requests==99.99.99
